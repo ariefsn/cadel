@@ -1,0 +1,26 @@
+{
+  "signUpVerification": {
+    "subject": "Welcome Aboard",
+    "template": "signup-verification.mjml"
+  },
+  "signUpVerificationSuccess": {
+    "subject": "Account Activated",
+    "template": "signup-verification-success.mjml"
+  },
+  "forgotPassword": {
+    "subject": "Forgot Password",
+    "template": "forgot-password.mjml"
+  },
+  "resetPassword": {
+    "subject": "Password Reset",
+    "template": "reset-password.mjml"
+  },
+  "changeEmail": {
+    "subject": "Change Email Request",
+    "template": "change-email.mjml"
+  },
+  "changeEmailSuccess": {
+    "subject": "Email Changed Successfully",
+    "template": "change-email-success.mjml"
+  }
+}

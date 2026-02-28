@@ -1,0 +1,16 @@
+dir: mocks/{{.SrcPackageName}}
+structname: "{{.InterfaceName}}Mock"
+pkgname: "{{.SrcPackageName}}"
+template: testify
+template-data:
+  unroll-variadic: true
+packages:
+  github.com/ariefsn/cadel/pkg/models:
+    interfaces:
+      AuthRepository: {}
+      AuthService: {}
+      SiteRepository: {}
+      SiteService: {}
+      UserRepository: {}
+      UserService: {}
+      EmailService: {}

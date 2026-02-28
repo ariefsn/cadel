@@ -1,0 +1,82 @@
+enum SiteType {
+  REVERSE_PROXY
+  STATIC_FILE
+  FILE_BROWSER
+}
+
+enum SSLProvider {
+  LETSENCRYPT
+  ZEROSSL
+  CUSTOM
+  INTERNAL
+}
+
+type SiteDomain {
+  id: ID!
+  siteId: String!
+  domain: String!
+  isPrimary: Boolean!
+}
+
+type SiteSSL {
+  siteId: ID!
+  provider: SSLProvider!
+  customCertPath: String
+  customKeyPath: String
+  email: String
+}
+
+type Site {
+  id: ID!
+  type: SiteType!
+  upstream: String
+  staticPath: String
+  enabled: Boolean!
+  createdAt: Time!
+  updatedAt: Time
+  domains: [SiteDomain!]!
+  ssl: SiteSSL
+}
+
+input SiteDomainInput {
+  domain: String!
+  isPrimary: Boolean
+}
+
+input SiteSSLInput {
+  provider: SSLProvider!
+  customCertPath: String
+  customKeyPath: String
+  email: String
+}
+
+input CreateSiteInput {
+  type: SiteType!
+  upstream: String
+  staticPath: String
+  enabled: Boolean
+  domains: [SiteDomainInput!]!
+  ssl: SiteSSLInput
+}
+
+input UpdateSiteInput {
+  type: SiteType
+  upstream: String
+  staticPath: String
+  enabled: Boolean
+}
+
+extend type Query {
+  site(id: ID!): Site @protected
+  sites: [Site!]! @protected
+}
+
+extend type Mutation {
+  createSite(input: CreateSiteInput!): Site! @protected
+  updateSite(id: ID!, input: UpdateSiteInput!): Site! @protected
+  deleteSite(id: ID!): Boolean! @protected
+  addSiteDomain(siteId: ID!, input: SiteDomainInput!): SiteDomain! @protected
+  removeSiteDomain(id: ID!): Boolean! @protected
+  setPrimaryDomain(id: ID!, siteId: ID!): Boolean! @protected
+  upsertSiteSSL(siteId: ID!, input: SiteSSLInput!): SiteSSL! @protected
+}

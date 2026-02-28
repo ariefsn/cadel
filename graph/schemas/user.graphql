@@ -1,0 +1,43 @@
+enum UserRole {
+  ADMIN
+  USER
+}
+
+type User {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  role: UserRole!
+  isActive: Boolean!
+  lastLoginAt: Time
+  createdAt: Time!
+  updatedAt: Time
+}
+
+input CreateUserInput {
+  firstName: String!
+  lastName: String!
+  email: String!
+  password: String!
+  role: UserRole!
+}
+
+input UpdateUserInput {
+  firstName: String
+  lastName: String
+  email: String
+  role: UserRole
+  isActive: Boolean
+}
+
+extend type Query {
+  user(id: ID!): User @protected
+  users: [User!]! @protected
+}
+
+extend type Mutation {
+  createUser(input: CreateUserInput!): User! @protected
+  updateUser(id: ID!, input: UpdateUserInput!): User! @protected
+  deleteUser(id: ID!): Boolean! @protected
+}

@@ -1,0 +1,5 @@
+.DS_Store
+
+clients/*
+!clients/json
+!clients/*.go

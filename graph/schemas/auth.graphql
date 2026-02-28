@@ -1,0 +1,31 @@
+type AuthTokens {
+  accessToken: String!
+  refreshToken: String!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+input RegisterInput {
+  firstName: String!
+  lastName: String!
+  email: String!
+  password: String!
+}
+
+input ChangePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+extend type Mutation {
+  login(input: LoginInput!): AuthTokens!
+  register(input: RegisterInput!): AuthTokens!
+  logout: Boolean! @protected
+  refreshToken: AuthTokens! @refresh
+  changePassword(input: ChangePasswordInput!): Boolean! @protected
+  forgotPassword(email: String!): Boolean!
+  resetPassword(token: String!, newPassword: String!): Boolean!
+}

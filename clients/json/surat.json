@@ -1,0 +1,365 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpResponse"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/email": {
+      "post": {
+        "operationId": "EmailSend",
+        "summary": "",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpResponse"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/SendMailResult",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpResponse"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/mjml": {
+      "post": {
+        "operationId": "MjmlToHtml",
+        "summary": "",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MjmlPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpResponse"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MjmlResponse",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Mjml"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Surat",
+    "description": "The Surat API description",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "HttpResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "data"
+        ]
+      },
+      "EmailInfoDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rejected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ehlo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "envelopeTime": {
+            "type": "number"
+          },
+          "messageId": {
+            "type": "string"
+          },
+          "messageTime": {
+            "type": "number"
+          },
+          "messageSize": {
+            "type": "number"
+          },
+          "response": {
+            "type": "string"
+          },
+          "envelope": {
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "accepted",
+          "rejected",
+          "ehlo",
+          "envelopeTime",
+          "messageId",
+          "messageTime",
+          "messageSize",
+          "response",
+          "envelope"
+        ]
+      },
+      "SendMailResult": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailInfoDto"
+          },
+          "html": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "html"
+        ]
+      },
+      "EmailAccount": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "EmailAttachment": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "disposition": {
+            "type": "string"
+          },
+          "contentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "filename"
+        ]
+      },
+      "EmailPayload": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/EmailAccount"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailAccount"
+            }
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailAccount"
+            }
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailAccount"
+            }
+          },
+          "headers": {
+            "type": "object"
+          },
+          "text": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailAttachment"
+            }
+          },
+          "category": {
+            "type": "string"
+          },
+          "variables": {
+            "type": "object"
+          },
+          "tags": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "subject",
+          "body"
+        ]
+      },
+      "MjmlResponse": {
+        "type": "object",
+        "properties": {
+          "html": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "html"
+        ]
+      },
+      "MjmlPayload": {
+        "type": "object",
+        "properties": {
+          "mjml": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mjml"
+        ]
+      }
+    }
+  }
+}

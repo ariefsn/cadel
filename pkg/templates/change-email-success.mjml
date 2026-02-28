@@ -1,0 +1,38 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+
+        <mj-divider border-color="#000000"></mj-divider>
+
+        <mj-text font-size="16px" color="#000000" font-family="helvetica">
+          Hello {{ name }} ({{ email }}),
+        </mj-text>
+
+        <mj-text font-size="16px" color="#000000" font-family="helvetica" line-height="150%">
+          ✅ Your email address has been changed successfully.
+        </mj-text>
+
+        <mj-text font-size="16px" color="black" font-family="helvetica" line-height="150%">
+          You can now sign in using your new email address.
+        </mj-text>
+
+        <mj-button color="white" background-color="black" href="{{ url }}">
+          Go to Dashboard
+        </mj-button>
+
+        <mj-text font-size="14px" color="#666666" font-family="helvetica" line-height="150%">
+          If you did not perform this change, please contact support immediately.
+        </mj-text>
+
+        <mj-text font-size="16px" color="black" font-family="helvetica">
+          Thanks,<br />
+          {{ appName }} Team
+        </mj-text>
+
+        <mj-divider border-color="#000000"></mj-divider>
+
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

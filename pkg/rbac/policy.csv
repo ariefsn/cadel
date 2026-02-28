@@ -1,0 +1,21 @@
+# Any authenticated user
+p, user:*, Mutation, logout, allow
+p, user:*, Mutation, changePassword, allow
+
+# Admin only - user management
+p, user:ADMIN, Query, user, allow
+p, user:ADMIN, Query, users, allow
+p, user:ADMIN, Mutation, createUser, allow
+p, user:ADMIN, Mutation, updateUser, allow
+p, user:ADMIN, Mutation, deleteUser, allow
+
+# Admin only - site management
+p, user:ADMIN, Query, site, allow
+p, user:ADMIN, Query, sites, allow
+p, user:ADMIN, Mutation, createSite, allow
+p, user:ADMIN, Mutation, updateSite, allow
+p, user:ADMIN, Mutation, deleteSite, allow
+p, user:ADMIN, Mutation, addSiteDomain, allow
+p, user:ADMIN, Mutation, removeSiteDomain, allow
+p, user:ADMIN, Mutation, setPrimaryDomain, allow
+p, user:ADMIN, Mutation, upsertSiteSSL, allow
