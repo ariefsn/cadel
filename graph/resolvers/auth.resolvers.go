@@ -7,15 +7,41 @@ package resolvers
 
 import (
 	"context"
+	"net/http"
 
-	"github.com/ariefsn/cadel/pkg/env"
 	"github.com/ariefsn/cadel/pkg/helper"
 	"github.com/ariefsn/cadel/pkg/models"
 )
 
 // Login is the resolver for the login field.
 func (r *mutationResolver) Login(ctx context.Context, input models.LoginInput) (*models.AuthTokens, error) {
-	return r.AuthService.Login(ctx, input)
+	tokens, err := r.AuthService.Login(ctx, input)
+	if err != nil {
+		return nil, err
+	}
+
+	w := helper.WriterFromContext(ctx)
+
+	// Set Cookies
+	http.SetCookie(w, &http.Cookie{
+		Name:     "access_token",
+		Value:    tokens.AccessToken,
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   60 * 60 * 24 * 30,
+	})
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "refresh_token",
+		Value:    tokens.RefreshToken,
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   60 * 60 * 24 * 30,
+	})
+
+	return tokens, nil
 }
 
 // Register is the resolver for the register field.
@@ -73,8 +99,7 @@ func (r *mutationResolver) ForgotPassword(ctx context.Context, email string) (bo
 	}
 
 	if rawToken != "" {
-		appEnv := env.GetEnv()
-		resetLink := appEnv.ResetPasswordPath + "?token=" + rawToken
+		resetLink := "/reset-password?token=" + rawToken
 		go func() {
 			_ = r.EmailService.Send(context.Background(), models.SendEmailInput{
 				To:   email,

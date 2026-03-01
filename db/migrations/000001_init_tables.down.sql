@@ -1,0 +1,6 @@
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS refresh_tokens;
+DROP TABLE IF EXISTS reset_tokens;
+DROP TABLE IF EXISTS sites;
+DROP TABLE IF EXISTS site_domains;
+DROP TABLE IF EXISTS site_ssl;

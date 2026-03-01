@@ -1,4 +1,4 @@
-dir: mocks/{{.SrcPackageName}}
+dir: pkg/mocks/{{.SrcPackageName}}
 structname: "{{.InterfaceName}}Mock"
 pkgname: "{{.SrcPackageName}}"
 template: testify
@@ -7,10 +7,24 @@ template-data:
 packages:
   github.com/ariefsn/cadel/pkg/models:
     interfaces:
-      AuthRepository: {}
-      AuthService: {}
-      SiteRepository: {}
-      SiteService: {}
-      UserRepository: {}
-      UserService: {}
-      EmailService: {}
+      AuthRepository:
+        config:
+          filename: "auth_mock_test.go"
+      AuthService:
+        config:
+          filename: "auth_mock_test.go"
+      SiteRepository:
+        config:
+          filename: "site_mock_test.go"
+      SiteService:
+        config:
+          filename: "site_mock_test.go"
+      UserRepository:
+        config:
+          filename: "user_mock_test.go"
+      UserService:
+        config:
+          filename: "user_mock_test.go"
+      EmailService:
+        config:
+          filename: "email_mock_test.go"

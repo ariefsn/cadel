@@ -7,52 +7,60 @@ package resolvers
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/ariefsn/cadel/pkg/models"
 )
 
 // CreateSite is the resolver for the createSite field.
 func (r *mutationResolver) CreateSite(ctx context.Context, input models.CreateSiteInput) (*models.Site, error) {
-	panic(fmt.Errorf("not implemented: CreateSite - createSite"))
+	return r.SiteService.CreateSite(ctx, input)
 }
 
 // UpdateSite is the resolver for the updateSite field.
 func (r *mutationResolver) UpdateSite(ctx context.Context, id string, input models.UpdateSiteInput) (*models.Site, error) {
-	panic(fmt.Errorf("not implemented: UpdateSite - updateSite"))
+	return r.SiteService.UpdateSite(ctx, id, input)
 }
 
 // DeleteSite is the resolver for the deleteSite field.
 func (r *mutationResolver) DeleteSite(ctx context.Context, id string) (bool, error) {
-	panic(fmt.Errorf("not implemented: DeleteSite - deleteSite"))
+	if err := r.SiteService.DeleteSite(ctx, id); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // AddSiteDomain is the resolver for the addSiteDomain field.
 func (r *mutationResolver) AddSiteDomain(ctx context.Context, siteID string, input models.SiteDomainInput) (*models.SiteDomain, error) {
-	panic(fmt.Errorf("not implemented: AddSiteDomain - addSiteDomain"))
+	return r.SiteService.AddSiteDomain(ctx, siteID, input)
 }
 
 // RemoveSiteDomain is the resolver for the removeSiteDomain field.
 func (r *mutationResolver) RemoveSiteDomain(ctx context.Context, id string) (bool, error) {
-	panic(fmt.Errorf("not implemented: RemoveSiteDomain - removeSiteDomain"))
+	if err := r.SiteService.RemoveSiteDomain(ctx, id); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // SetPrimaryDomain is the resolver for the setPrimaryDomain field.
 func (r *mutationResolver) SetPrimaryDomain(ctx context.Context, id string, siteID string) (bool, error) {
-	panic(fmt.Errorf("not implemented: SetPrimaryDomain - setPrimaryDomain"))
+	if err := r.SiteService.SetPrimaryDomain(ctx, id, siteID); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // UpsertSiteSsl is the resolver for the upsertSiteSSL field.
 func (r *mutationResolver) UpsertSiteSsl(ctx context.Context, siteID string, input models.SiteSSLInput) (*models.SiteSSL, error) {
-	panic(fmt.Errorf("not implemented: UpsertSiteSsl - upsertSiteSSL"))
+	return r.SiteService.UpsertSiteSSL(ctx, siteID, input)
 }
 
 // Site is the resolver for the site field.
 func (r *queryResolver) Site(ctx context.Context, id string) (*models.Site, error) {
-	panic(fmt.Errorf("not implemented: Site - site"))
+	return r.SiteService.GetSite(ctx, id)
 }
 
 // Sites is the resolver for the sites field.
 func (r *queryResolver) Sites(ctx context.Context) ([]*models.Site, error) {
-	panic(fmt.Errorf("not implemented: Sites - sites"))
+	return r.SiteService.ListSites(ctx)
 }

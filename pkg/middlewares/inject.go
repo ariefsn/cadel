@@ -12,10 +12,7 @@ import (
 func Inject(env env.Env) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			path := r.URL.Path
-			if !strings.Contains(path, "/files") {
-				w.Header().Set("Content-Type", "application/json")
-			}
+			w.Header().Set("Content-Type", "application/json")
 
 			// Inject Writer
 			ctx := context.WithValue(r.Context(), constant.WriterCtxKey, w)

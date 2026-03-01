@@ -7,19 +7,18 @@ package resolvers
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/ariefsn/cadel/graph"
 )
 
 // Ping is the resolver for the ping field.
 func (r *mutationResolver) Ping(ctx context.Context) (string, error) {
-	panic(fmt.Errorf("not implemented: Ping - ping"))
+	return "pong", nil
 }
 
 // Ping is the resolver for the ping field.
 func (r *queryResolver) Ping(ctx context.Context) (string, error) {
-	panic(fmt.Errorf("not implemented: Ping - ping"))
+	return "pong", nil
 }
 
 // Mutation returns graph.MutationResolver implementation.

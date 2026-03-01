@@ -5,11 +5,12 @@ import (
 	"fmt"
 	"strings"
 
+	"openapi/surat"
+
 	"github.com/ariefsn/cadel/clients"
 	"github.com/ariefsn/cadel/pkg/env"
 	"github.com/ariefsn/cadel/pkg/models"
 	"github.com/ariefsn/cadel/pkg/templates"
-	"openapi/surat"
 )
 
 type emailService struct {
@@ -31,9 +32,9 @@ func (s *emailService) Send(ctx context.Context, input models.SendEmailInput) er
 	subject := renderTemplate(t.Subject, input.Values)
 	body := renderTemplate(t.Content, input.Values)
 
-	from := surat.NewEmailAccount(s.env.Terkirim.EmailSender)
-	if s.env.Terkirim.EmailAlias != "" {
-		from.SetName(s.env.Terkirim.EmailAlias)
+	from := surat.NewEmailAccount(s.env.Email.Sender)
+	if s.env.Email.Alias != "" {
+		from.SetName(s.env.Email.Alias)
 	}
 
 	toAccount := surat.NewEmailAccount(input.To)

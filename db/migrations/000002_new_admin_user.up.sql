@@ -1,0 +1,2 @@
+INSERT INTO users (id, first_name, last_name, email, password_hash, role, is_active, last_login_at, created_at, updated_at)
+VALUES (1, 'Cadel', 'Admin', 'admin@cadel.com', '$2a$10$1oQW7stoEL1fICTCxEA3Fu8kXkZDnML0FiSGWRvI7yavaRXErSua6', 'admin', 1, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);

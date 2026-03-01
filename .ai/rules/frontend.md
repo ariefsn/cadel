@@ -1,45 +1,45 @@
 ---
 
-# Frontend Engineering Rules
+# ✅ Frontend Engineering Rules (Optimized for Sonnet)
 
-*SvelteKit (SPA Mode) + GraphQL + urql + GraphQL Code Generator*
+**Stack: SvelteKit (SPA-only) + TypeScript strict + GraphQL + urql + GraphQL Code Generator + Extended Atomic Design**
 
----
-
-## 1. Core Stack
-
-Frontend stack:
-
-* SvelteKit (SPA mode only)
-* TypeScript (strict mode enabled)
-* GraphQL
-* urql
-* GraphQL Code Generator
-* Atomic Design Pattern (Extended: includes Templates)
+This document is mandatory.
 
 ---
 
-## 2. Application Mode (STRICT SPA)
+# 1. Application Mode — STRICT SPA
 
-This project runs in:
+This project runs in strict SPA mode.
 
-**SPA (Single Page Application) mode**
+Hard constraints:
 
-Rules:
+* ❌ No SSR
+* ❌ No `+page.server.ts`
+* ❌ No `+layout.server.ts`
+* ❌ No server-only hooks
+* ❌ No server-side data fetching
+* ❌ No REST API calls
+* ❌ No `fetch('/api/...')`
 
-* No SSR
-* No `+page.server.ts`
-* No server-side data fetching
-* All GraphQL operations executed client-side
-* No server-only hooks
+All data fetching MUST:
 
-All data fetching must occur in browser runtime.
+* Run in browser runtime
+* Use GraphQL
+* Use urql
+* Use generated documents only
+
+Every route MUST include:
+
+```ts
+export const ssr = false;
+```
 
 ---
 
-## 3. Folder Structure
+# 2. Folder Structure (Fixed)
 
-```text
+```
 src/
   routes/
   lib/
@@ -50,20 +50,55 @@ src/
         molecules/
         organisms/
         templates/
-  graphql/
-    user/
-      queries.graphql
-      mutations.graphql
-  generated/
+    graphql/
+      {entity}/
+        operations.gql.ts
+        index.ts
+      generated/
 ```
+
+Example:
+```
+graphql/site/
+  operations.gql.ts
+  index.ts
+```
+graphql/site/operations.gql.ts:
+```ts
+export const GET_SITE = gql`
+  query GetSite($id: ID!) {
+    site(id: $id) {
+      id
+      name
+    }
+  }
+`;
+```
+
+graphql/site/index.ts:
+```ts
+class SiteApi {
+  client: Client;
+
+  constructor(client: Client) {
+    this.client = client;
+  }
+
+  getSite(id: string) {
+    return this.client.query<GetSiteQuery, GetSiteQueryVariables>(GET_SITE, { id });
+  }
+}
+```
+
+Structure must not be modified.
 
 ---
 
-## 4. Atomic Design Rules (STRICT)
+# 3. Atomic Design — STRICT Dependency Flow
 
-### 4.1 Dependency Flow
+Dependency direction:
 
-```text
+```
 ui → atoms → molecules → organisms → templates → routes
 ```
 
@@ -71,42 +106,50 @@ Layer skipping is forbidden.
 
 ---
 
-### 4.2 Import Restrictions
+## 3.1 Import Rules
 
-Hard rules:
+Routes:
 
-* ❌ Routes must NOT import from `ui/`
-* ❌ Routes must NOT import from `atoms/`
-* ❌ Routes must NOT import from `molecules/`
-* ❌ Routes must NOT import from `organisms/`
-* ❌ Molecules must NOT import from organisms/templates
-* ❌ Atoms must NOT import from molecules/organisms/templates
+* ❌ Must NOT import ui
+* ❌ Must NOT import atoms
+* ❌ Must NOT import molecules
+* ❌ Must NOT import organisms
+* ✅ May import templates only
 
-Allowed:
+Templates:
 
-* Atoms → may import from `ui`
-* Molecules → may import from atoms
-* Organisms → may import from molecules
-* Templates → may import from organisms
-* Routes → may import from templates only
+* ✅ May import organisms only
 
-No layer skipping allowed.
+Organisms:
+
+* ✅ May import molecules only
+
+Molecules:
+
+* ✅ May import atoms only
+* ❌ Must NOT import organisms/templates
+
+Atoms:
+
+* ✅ May import ui only
+* ❌ Must NOT import molecules/organisms/templates
+
+ui:
+
+* No dependency on atomic layers
 
 ---
 
-## 5. Component Responsibilities
+# 4. Layer Responsibilities
 
-### 5.1 UI (`ui/`)
+## 4.1 UI
 
 * Low-level primitives
 * No business logic
-* No GraphQL usage
-* Must not be used directly in routes
-* Must be wrapped in atomic layer
+* No GraphQL
+* Not used directly in routes
 
----
-
-### 5.2 Atoms
+## 4.2 Atoms
 
 * Presentational only
 * No business logic
@@ -114,162 +157,150 @@ No layer skipping allowed.
 * No global state
 * Stateless whenever possible
 
----
-
-### 5.3 Molecules
+## 4.3 Molecules
 
 * Combine atoms
 * Small local UI state allowed
+* No GraphQL
 * No API calls
-* No GraphQL usage
-* No cross-domain orchestration
+* No orchestration logic
 
----
-
-### 5.4 Organisms
+## 4.4 Organisms
 
 * Compose molecules
-* Represent complex UI sections
 * Accept data via props
-* No GraphQL calls
-* No API usage
-* No global orchestration logic
+* No GraphQL
+* No API calls
+* No global logic
 
----
+## 4.5 Templates
 
-### 5.5 Templates
-
-Templates define page structure/layout.
-
-Responsibilities:
-
-* Arrange organisms into layout structure
-* Handle layout concerns (spacing, structure, composition)
-* No GraphQL calls
-* No direct API usage
+* Layout structure only
+* Arrange organisms
+* No GraphQL
+* No API
 * No business logic
-* No global state logic
+* No global state
 
-Templates are structural containers only.
+## 4.6 Routes (ONLY orchestration layer)
+
+Routes are the ONLY place allowed to:
+
+* Execute GraphQL queries
+* Execute GraphQL mutations
+* Use urql hooks
+* Manage loading state
+* Manage error state
+* Orchestrate data
+* Pass typed props to templates
+
+Routes must import templates only.
 
 ---
 
-### 5.6 Routes (Pages)
+# 5. Dynamic Routes (SPA-Compliant)
 
-Routes are responsible for:
+Example:
 
-* Executing GraphQL queries/mutations
-* Managing loading state
-* Managing error state
-* Orchestrating data
-* Passing typed data into templates
-
-Routes are the ONLY place allowed to call GraphQL hooks.
-
-Routes may import from:
-
-```text
-atomic/templates/*
+```
+routes/sites/[id]/
+  +page.ts
+  +page.svelte
 ```
 
-Only.
+Rules:
+
+* Must include `export const ssr = false`
+* Must not use server files
+* Must not call REST
+* Must not use inline GraphQL
+
+Primary identifiers MUST use path params:
+
+Correct:
+
+```
+/sites/[id]
+```
+
+Incorrect:
+
+```
+/sites?id=123
+```
+
+Query string allowed only for:
+
+* Filters
+* Sorting
+* Pagination
+* Optional UI state
 
 ---
 
-## 6. GraphQL Rules
+# 6. GraphQL Rules
 
-### 6.1 Operation Location
+## 6.1 Operation Location
 
-All GraphQL operations must live in:
+All operations must be stored in:
 
-```text
+```
 src/graphql/{entity}/
 ```
 
 Example:
 
-```text
-src/graphql/user/queries.graphql
-src/graphql/user/mutations.graphql
+```
+src/graphql/site/queries.graphql
+src/graphql/site/mutations.graphql
 ```
 
----
-
-### 6.2 No Inline Queries
+## 6.2 Inline GraphQL Forbidden
 
 Forbidden:
 
 ```ts
-const query = `
-  query Users {
-    users { id name }
-  }
-`
+const query = `query {...}`
 ```
 
-All operations must be stored in `.graphql` files.
+All operations must be `.graphql` files.
 
 ---
 
-## 7. GraphQL Code Generator Rules
+# 7. GraphQL Code Generator
 
-Using:
+Generated output:
 
-GraphQL Code Generator
-
-### 7.1 Generated Output
-
-* All generated types must go to:
-
-```text
+```
 src/generated/
 ```
 
-* Generated files are read-only.
-* Never manually edit generated files.
-
----
-
-### 7.2 Strict Typing Rules
-
-* Always use generated types.
-* Never manually define GraphQL response types.
-* Never use `any`.
-* Never cast blindly.
-* Use generated documents with urql.
-
----
-
-### 7.3 Development Flow
-
-1. Create `.graphql` operation
-2. Run codegen
-3. Use generated types in route
-4. Pass typed data to templates
-5. Templates pass to organisms
-
-Run:
-
-```bash
-pnpm generate:gql
-```
-
-(or project-specific equivalent)
-
----
-
-## 8. urql Usage Rules
-
-Using:
-
-urql
-
 Rules:
 
-* urql client must be configured centrally.
-* Do not create ad-hoc clients inside components.
-* GraphQL calls allowed only in routes.
-* Always handle:
+* Generated files are read-only
+* Never edit generated files
+* Never define manual response types
+* Never use `any`
+* Never cast blindly
+* Always use generated documents
+* Always use generated types
+
+Development flow:
+
+1. Create `.graphql`
+2. Run `pnpm generate:gql`
+3. Import generated document in route
+4. Use urql hook
+5. Pass typed data to template
+
+---
+
+# 8. urql Rules
+
+* Client configured centrally
+* No ad-hoc client creation
+* GraphQL calls allowed in routes only
+* Must handle:
 
   * loading
   * error
@@ -279,54 +310,52 @@ Error state must never be ignored.
 
 ---
 
-## 9. State Management Rules
+# 9. State Management
 
-* Prefer local state.
-* Use Svelte stores only for shared cross-route state.
-* Stores must not execute GraphQL calls.
-* No business logic inside stores.
-* No API logic inside stores.
+* Prefer local state
+* Use stores only for cross-route shared state
+* Stores must NOT:
 
----
-
-## 10. Naming Conventions
-
-* Atoms: `AppButton.svelte`
-* Molecules: `UserCard.svelte`
-* Organisms: `UserListSection.svelte`
-* Templates: `UserPageTemplate.svelte`
-* GraphQL files: `queries.graphql`, `mutations.graphql`
-* Stores: `{entity}.store.ts`
-
-PascalCase for components.
+  * Execute GraphQL
+  * Contain API logic
+  * Contain business orchestration
 
 ---
 
-## 11. Clean Code Rules
+# 10. Clean Code Enforcement
 
-* No business logic in UI layers.
-* No GraphQL calls outside routes.
-* No inline GraphQL.
-* No layer skipping.
-* Keep components small and composable.
-* Generated files are read-only.
+Forbidden anywhere outside routes:
 
----
+* GraphQL calls
+* REST fetch
+* Inline queries
+* Layer skipping
+* Editing generated files
+* Using `any`
 
-## 12. AI Enforcement Rules
+Components must be:
 
-When AI generates frontend code, it MUST:
-
-* Respect strict atomic layering including Templates.
-* Ensure routes import from templates only.
-* Place GraphQL operations in `src/graphql/`.
-* Use GraphQL Code Generator types.
-* Never write inline queries.
-* Never use `any`.
-* Never edit generated files.
-* Keep GraphQL calls inside routes only.
-* Respect SPA-only constraints.
+* Small
+* Typed
+* Composable
 
 ---
 
-This document is mandatory for all frontend implementation and refactoring.
+# 11. AI Enforcement Contract
+
+When generating code, AI MUST:
+
+* Respect atomic layering strictly
+* Ensure routes import templates only
+* Place GraphQL operations in `src/graphql/`
+* Use GraphQL Code Generator outputs
+* Use urql in routes only
+* Disable SSR in all routes
+* Avoid REST calls
+* Avoid inline queries
+* Avoid `any`
+* Never edit generated files
+
+Violation of these rules is considered invalid output.
+
+---

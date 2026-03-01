@@ -9,4 +9,6 @@ import "github.com/ariefsn/cadel/pkg/models"
 type Resolver struct {
 	AuthService  models.AuthService
 	EmailService models.EmailService
+	UserService  models.UserService
+	SiteService  models.SiteService
 }

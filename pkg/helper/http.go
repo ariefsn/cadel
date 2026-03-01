@@ -1,6 +1,7 @@
 package helper
 
 import (
+	"context"
 	"io"
 	"net/http"
 
@@ -62,4 +63,12 @@ func ResponseJsonError(w http.ResponseWriter, code constant.ResponseStatus, mess
 		Code:    string(code),
 		Message: message,
 	}, statusCode...)
+}
+
+func WriterFromContext(ctx context.Context) http.ResponseWriter {
+	return ctx.Value(constant.WriterCtxKey).(http.ResponseWriter)
+}
+
+func RequestFromContext(ctx context.Context) *http.Request {
+	return ctx.Value(constant.HttpRequestCtxKey).(*http.Request)
 }

@@ -3,3 +3,12 @@
 clients/*
 !clients/json
 !clients/*.go
+node_modules
+__debug*
+
+.env*
+!.env.example
+
+*.db
+
+.vscode
